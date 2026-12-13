@@ -12,7 +12,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](./LICENSE)
 [![Grok Build / Cursor](https://img.shields.io/badge/Grok_Build_%2F_Cursor-Plugin_Bundle-emerald.svg)](https://cursor.com/marketplace)
-[![MCP](https://img.shields.io/badge/MCP-operate--mcp%401.3.0-blue.svg)](https://www.npmjs.com/package/operate-mcp)
+[![MCP](https://img.shields.io/badge/MCP-operate--mcp%402.0.0-blue.svg)](https://www.npmjs.com/package/operate-mcp)
 
 Official **Grok Build (formerly Cursor)** Marketplace plugin bundle for [**Operate.Center**](https://operate.center) — packages all 6 Cursor plugin component types (**MCP server**, **`beforeMCPExecution` approval hook**, **rules**, **skills**, **custom agent**, and **slash commands**) following the official `cursor/plugin-template` specification with 0 validation errors and 0 warnings.
 
@@ -57,8 +57,8 @@ Run any of the bundled slash commands:
 
 ## 🛠️ Bundled Components (All 6 Cursor Plugin Types)
 - `.cursor-plugin/marketplace.json` & `plugins/operate-freelancer/.cursor-plugin/plugin.json`
-- `mcp.json` — Bundled `operate-mcp@1.3.0` (14 tools, 0 npm vulnerabilities, zero raw 401s)
-- `hooks/hooks.json` + `scripts/approval-gate.mjs` — Deterministic `beforeMCPExecution` approval gate (`permission: "ask"` on all 7 mutating/money-moving tools, `"allow"` on read-only tools)
+- `mcp.json` + `mcp.remote.json` — Bundled `operate-mcp@2.0.0` (28 canonical Universal Marketplace tools + 7 v1 compatibility tools, zero raw 401s) OR zero-install Streamable HTTP + OAuth 2.1 via `https://operate.center/api/mcp/marketplace`
+- `hooks/hooks.json` + `scripts/approval-gate.mjs` — Deterministic `beforeMCPExecution` approval gate (`permission: "ask"` on all 16 mutating/money-moving tools, `"allow"` on read-only tools)
 - `rules/operate-center.mdc` — Untrusted counterparty data & secret-hygiene guardrails
 - `skills/operate-center/SKILL.md` — Seller + buyer workflow instructions
 - `agents/operate-freelancer.md` — Dedicated Operate Freelancer subagent

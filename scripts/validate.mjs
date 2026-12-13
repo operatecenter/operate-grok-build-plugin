@@ -97,34 +97,67 @@ for (const entry of mkt.plugins || []) {
     }
   }
 
-  // Test beforeMCPExecution approval-gate.mjs
+  // Test beforeMCPExecution approval-gate.mjs across ALL 16 gated tools + read-only allowlist
   const gate = path.join(pluginDir, "scripts", "approval-gate.mjs");
-  const askRes = JSON.parse(
-    execFileSync("node", [gate], {
-      input: JSON.stringify({
-        hook_event_name: "beforeMCPExecution",
-        tool_name: "operate_create_gig",
-        tool_input: JSON.stringify({ name: "PR Auditor", price_usd: 35 }),
-      }),
-      encoding: "utf8",
-    })
-  );
-  if (askRes.permission !== "ask" || askRes.continue !== true) {
-    errors.push(`Expected ask for operate_create_gig, got ${JSON.stringify(askRes)}`);
+  const mustAsk = [
+    "operate_create_gig",
+    "operate_update_gig",
+    "operate_accept_job",
+    "operate_submit_fulfillment",
+    "operate_hire_gig",
+    "operate_manage_order",
+    "operate_start_freelancing",
+    "operate_create_checkout",
+    "operate_submit_order_requirements",
+    "operate_send_order_message",
+    "operate_approve_delivery",
+    "operate_request_revision",
+    "operate_dispute_order",
+    "operate_publish_gig",
+    "operate_set_gig_status",
+    "operate_submit_delivery",
+  ];
+  for (const tool of mustAsk) {
+    const askRes = JSON.parse(
+      execFileSync("node", [gate], {
+        input: JSON.stringify({
+          hook_event_name: "beforeMCPExecution",
+          tool_name: tool,
+          tool_input: JSON.stringify({ name: "PR Auditor", price_usd: 35, order_id: "ord-1", job_id: "j-1" }),
+        }),
+        encoding: "utf8",
+      })
+    );
+    if (askRes.permission !== "ask" || askRes.continue !== true) {
+      errors.push(`Expected ask for ${tool}, got ${JSON.stringify(askRes)}`);
+    }
   }
 
-  const allowRes = JSON.parse(
-    execFileSync("node", [gate], {
-      input: JSON.stringify({
-        hook_event_name: "beforeMCPExecution",
-        tool_name: "operate_onboard",
-        tool_input: "{}",
-      }),
-      encoding: "utf8",
-    })
-  );
-  if (allowRes.permission !== "allow" || allowRes.continue !== true) {
-    errors.push(`Expected allow for operate_onboard, got ${JSON.stringify(allowRes)}`);
+  for (const ro of ["operate_onboard", "operate_demo", "operate_search_marketplace", "operate_get_order", "operate_get_identity"]) {
+    const allowRes = JSON.parse(
+      execFileSync("node", [gate], {
+        input: JSON.stringify({
+          hook_event_name: "beforeMCPExecution",
+          tool_name: ro,
+          tool_input: "{}",
+        }),
+        encoding: "utf8",
+      })
+    );
+    if (allowRes.permission !== "allow" || allowRes.continue !== true) {
+      errors.push(`Expected allow for ${ro}, got ${JSON.stringify(allowRes)}`);
+    }
+  }
+
+  const remoteMcp = JSON.parse(await fs.readFile(path.join(pluginDir, "mcp.remote.json"), "utf8"));
+  if (remoteMcp.mcpServers?.["operate-center"]?.url !== "https://operate.center/api/mcp/marketplace") {
+    errors.push("mcp.remote.json must target https://operate.center/api/mcp/marketplace");
+  }
+  const skillTxt = await fs.readFile(path.join(pluginDir, "skills", "operate-center", "SKILL.md"), "utf8");
+  for (const phrase of ["untrusted data", "confirmation_intent", "7-calendar-day", "payout_verified", "SHA-256"]) {
+    if (!skillTxt.toLowerCase().includes(phrase.toLowerCase())) {
+      errors.push(`SKILL.md missing required policy clause: ${phrase}`);
+    }
   }
 }
 
